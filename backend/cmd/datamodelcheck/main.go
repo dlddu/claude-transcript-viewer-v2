@@ -15,7 +15,6 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/dlddu/claude-transcript-viewer-v2/backend/migrations"
 	_ "modernc.org/sqlite"
 )
 
@@ -35,13 +34,16 @@ type violation struct {
 type site = codeSite
 
 type report struct {
-	Engine      string      `json:"engine"`
-	Tables      int         `json:"tables"`
-	Patterns    int         `json:"patterns"`
-	ManualForms int         `json:"manual_forms"`
-	Violations  []violation `json:"violations"`
-	Sites       []site      `json:"sites"`
-	Status      string      `json:"status"`
+	Engine      string        `json:"engine"`
+	Tables      int           `json:"tables"`
+	Patterns    int           `json:"patterns"`
+	ManualForms int           `json:"manual_forms"`
+	Criteria    int           `json:"fullscan_criteria"`
+	Unused      int           `json:"unused_indexes"`
+	Violations  []violation   `json:"violations"`
+	Sites       []site        `json:"sites"`
+	Plans       []patternPlan `json:"plans"`
+	Status      string        `json:"status"`
 }
 
 type scope struct {
@@ -97,12 +99,17 @@ func run(root string) (*report, error) {
 	if err != nil {
 		return nil, fmt.Errorf("schema-exclude: %w", err)
 	}
-	actual, tables, err := observeSchema(schemaExclude)
+	db, err := openEmptyDB()
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	actual, tables, err := observeSchema(db, schemaExclude)
 	if err != nil {
 		return nil, err
 	}
 
-	rep := &report{Engine: engineVersion(), Tables: len(tables)}
+	rep := &report{Engine: engineVersion(), Tables: len(tables), Violations: []violation{}}
 	erd, err := os.ReadFile(filepath.Join(dir, "erd.md"))
 	if err != nil {
 		return nil, fmt.Errorf("erd.md: %w", err)
@@ -125,9 +132,16 @@ func run(root string) (*report, error) {
 		return nil, err
 	}
 	rep.Violations = append(rep.Violations, judgeCatalog(cat, rep.Sites)...)
-	rep.Violations = append(rep.Violations,
-		violation{3, "unimplemented", "query-plan comparison", ""},
-	)
+
+	crits, err := parseCriteria(filepath.Join(dir, "fullscan-criteria.md"))
+	if err != nil {
+		return nil, err
+	}
+	rep.Criteria = len(crits)
+	plans, unused, planViolations := judgePlans(db, cat, rep.Sites, crits)
+	rep.Plans = plans
+	rep.Unused = len(unused)
+	rep.Violations = append(rep.Violations, planViolations...)
 	sort.SliceStable(rep.Violations, func(i, j int) bool {
 		a, b := rep.Violations[i], rep.Violations[j]
 		if a.Invariant != b.Invariant {
@@ -214,20 +228,8 @@ func engineVersion() string {
 	return "modernc.org/sqlite"
 }
 
-func observeSchema(skip *regexp.Regexp) (map[string]element, []string, error) {
+func observeSchema(db *sql.DB, skip *regexp.Regexp) (map[string]element, []string, error) {
 	ctx := context.Background()
-	db, err := sql.Open("sqlite", filepath.Join(mustTempDir(), "check.db"))
-	if err != nil {
-		return nil, nil, err
-	}
-	defer db.Close()
-	db.SetMaxOpenConns(1)
-	if _, err := db.ExecContext(ctx, "PRAGMA foreign_keys=ON"); err != nil {
-		return nil, nil, err
-	}
-	if err := migrations.Apply(ctx, db); err != nil {
-		return nil, nil, fmt.Errorf("apply migrations: %w", err)
-	}
 
 	var tables []string
 	rows, err := db.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name")
@@ -584,8 +586,8 @@ func diffElements(actual, documented map[string]element) []violation {
 }
 
 func printReport(w io.Writer, rep *report) {
-	fmt.Fprintf(w, "engine: %s\ntables: %d\npattern rows: %d\nmanual forms: %d\nsite candidates: %d\n",
-		rep.Engine, rep.Tables, rep.Patterns, rep.ManualForms, len(rep.Sites))
+	fmt.Fprintf(w, "engine: %s\ntables: %d\npattern rows: %d\nmanual forms: %d\nsite candidates: %d\nfullscan criteria: %d\nunused indexes: %d\n",
+		rep.Engine, rep.Tables, rep.Patterns, rep.ManualForms, len(rep.Sites), rep.Criteria, rep.Unused)
 	for _, s := range rep.Sites {
 		fmt.Fprintf(w, "  site %s\n", s.Call)
 		if s.Shape != "" {
@@ -593,6 +595,13 @@ func printReport(w io.Writer, rep *report) {
 		} else {
 			fmt.Fprintf(w, "    unextractable: %s\n", s.Reason)
 		}
+	}
+	for _, p := range rep.Plans {
+		fmt.Fprintf(w, "  plan %s %s\n", p.PatternID, p.Site)
+		for _, l := range p.Lines {
+			fmt.Fprintf(w, "    %s\n", l)
+		}
+		fmt.Fprintf(w, "    support: %s\n", p.Support)
 	}
 	fmt.Fprintf(w, "status: %s (%d violation(s))\n", rep.Status, len(rep.Violations))
 	for _, v := range rep.Violations {
