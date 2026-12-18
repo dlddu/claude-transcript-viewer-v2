@@ -8,7 +8,6 @@ import { TruncatedText } from './TruncatedText';
 import { useTranscriptData } from '../hooks/useTranscriptData';
 import './TranscriptViewer.css';
 
-// Helper function to format timestamp for display
 function formatTimestamp(timestamp: string): string {
   const date = new Date(timestamp);
   if (isNaN(date.getTime())) return '';
@@ -22,7 +21,6 @@ function formatTimestamp(timestamp: string): string {
   });
 }
 
-// Helper function to extract model from messages
 function getModelFromMessages(messages?: TranscriptMessage[]): string | undefined {
   if (!messages) return undefined;
   for (const msg of messages) {
@@ -45,7 +43,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
   const [debugMode, setDebugMode] = useState(true);
   const [openDebugPanels, setOpenDebugPanels] = useState<Set<string>>(new Set());
 
-  // If transcript is provided as prop, use it; otherwise show loading
   const isProvidedTranscript = propTranscript !== undefined;
   const isProvidedError = propError !== undefined;
 
@@ -224,7 +221,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
     );
   };
 
-  // Handle error state
   if (isProvidedError || propError) {
     return (
       <div data-testid="transcript-viewer">
@@ -235,7 +231,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
     );
   }
 
-  // Handle null/empty transcript
   if (isProvidedTranscript && propTranscript === null) {
     return (
       <div data-testid="transcript-viewer">
@@ -244,7 +239,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
     );
   }
 
-  // Loading state (only when no transcript prop is provided)
   if (!isProvidedTranscript) {
     return (
       <div data-testid="transcript-viewer">
@@ -258,7 +252,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
 
   return (
     <div data-testid="transcript-viewer" className="transcript-viewer">
-      {/* Render messages if available, otherwise fall back to content */}
       {enrichedMessages.length > 0 ? (
         <div className="messages" data-testid="timeline-view">
           <button
@@ -315,7 +308,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
         <div className="main-content">{transcript!.content}</div>
       )}
 
-      {/* Metadata */}
       {(transcript!.metadata || transcript!.session_id || displayModel) && (
         <div className="metadata" data-testid="transcript-metadata">
           {transcript!.session_id && (
@@ -341,7 +333,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
         </div>
       )}
 
-      {/* Tools Used */}
       {transcript!.tools_used && transcript!.tools_used.length > 0 && (
         <div className="tools-used">
           <h3>Tools Used:</h3>
@@ -353,7 +344,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
         </div>
       )}
 
-      {/* Subagents */}
       {transcript!.subagents && transcript!.subagents.length > 0 && (
         <div className="subagents">
           <h3>Subagents:</h3>
@@ -382,7 +372,6 @@ export function TranscriptViewer({ transcript: propTranscript, error: propError 
   );
 }
 
-// Component with data fetching
 interface TranscriptViewerWithDataProps {
   transcriptId: string;
 }
