@@ -28,7 +28,7 @@
 | `backend/s3.go` `UploadURLRequest` doc | 3 | 지우면 업로드 URL이 어느 파일의 것인지 정하는 규약(기본값 `<session_id>.jsonl`, subagent는 `agent-*.jsonl` override)을 몰라, subagent 업로드가 본체 파일을 덮어쓴다. |
 | `backend/s3.go` `UploadURLResponse` doc | 1 | 정책 수준 — 식별자 이름으로 시작하는 1줄 doc 주석이라 사유를 따로 대지 않는다. |
 | `backend/s3.go` presign 대상 선택 주석 | 3 | 지우면 브라우저가 닿지 못하는 내부 엔드포인트로 URL을 서명하면 브라우저가 받을 수 없다는 이유를 몰라, 공개/내부 엔드포인트 분기를 지운다. |
-| `backend/s3.go` `NewS3ServiceWithClient` doc | 2 | 지우면 이 생성자를 언제 쓰는 건지(테스트의 mock, 이미 AWS 클라이언트를 구성한 코드)를 몰라, 다른 생성 경로를 찾아 헤맨다. |
+| `backend/s3.go` `NewS3ServiceWithClient` doc | 3 | 지우면 이 생성자를 언제 쓰는 건지(테스트의 mock, 이미 AWS 클라이언트를 구성한 코드)를 몰라, 다른 생성 경로를 찾아 헤맨다. |
 | `backend/s3.go` `hiveSessionPrefix` doc | 4 | 지우면 키가 Hive 파티션 배치(`year=…/month=…/day=…/hour=…/session_id=…`)이고 그 예시 형태를 몰라, 키 레이아웃을 다시 찾아야 한다. |
 | `backend/s3.go` `CreateUploadURL` doc | 4 | 지우면 세션 디렉터리를 한 번 계산해 저장하기 때문에 나중의 subagent 업로드가 본체와 같은 디렉터리를 공유한다는 계약을 몰라, 매번 새로 계산해 본체·subagent를 갈라지게 만든다. |
 | `backend/s3.go` 매핑 재조회 주석 | 1 | 지우면 매핑을 다시 읽어 동시 첫 작성자의 값이 이기게 하려는 이유를 몰라, 캐시를 넣어 결과가 뒤집히는 버그를 낸다. |
