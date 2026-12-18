@@ -11,8 +11,6 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// ErrSessionNotMapped is returned when a session id has no row in the
-// session→S3-key mapping table.
 var ErrSessionNotMapped = errors.New("session id is not mapped to an S3 key")
 
 // Store persists the mapping between a session id and the S3 key prefix
@@ -73,8 +71,6 @@ func (s *Store) Close() error {
 	return s.db.Close()
 }
 
-// GetSessionPrefix returns the S3 key prefix (with trailing slash) mapped to
-// sessionID, or ErrSessionNotMapped if none exists.
 func (s *Store) GetSessionPrefix(ctx context.Context, sessionID string) (string, error) {
 	var prefix string
 	err := s.db.QueryRowContext(ctx,
@@ -172,7 +168,6 @@ func (s *Store) ListSessions(ctx context.Context) ([]SessionRecord, error) {
 	return records, nil
 }
 
-// ListSessionIDs returns every mapped session id, ordered for stable output.
 func (s *Store) ListSessionIDs(ctx context.Context) ([]string, error) {
 	rows, err := s.db.QueryContext(ctx,
 		"SELECT session_id FROM transcript_sessions ORDER BY session_id")
