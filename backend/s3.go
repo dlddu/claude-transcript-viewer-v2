@@ -36,8 +36,6 @@ type Presigner interface {
 	PresignGetObject(ctx context.Context, in *s3.GetObjectInput, opts ...func(*s3.PresignOptions)) (*v4.PresignedHTTPRequest, error)
 }
 
-// SessionStore maps a session id to the S3 key prefix holding its transcript
-// files. *Store is the production implementation.
 type SessionStore interface {
 	GetSessionPrefix(ctx context.Context, sessionID string) (string, error)
 	PutSession(ctx context.Context, sessionID, s3Prefix string) error
@@ -47,7 +45,6 @@ type SessionStore interface {
 	DeleteSession(ctx context.Context, sessionID string) error
 }
 
-// defaultUploadTTL is the lifetime of an issued presigned upload URL.
 const defaultUploadTTL = 15 * time.Minute
 
 // defaultDownloadTTL is the lifetime of an issued presigned download URL.
@@ -55,19 +52,14 @@ const defaultUploadTTL = 15 * time.Minute
 // receiving the manifest, so the URLs only need to survive that round trip.
 const defaultDownloadTTL = 5 * time.Minute
 
-// mainTranscriptName is the object name of a session's primary transcript
-// within its Hive-partitioned directory: the session id plus ".jsonl".
 func mainTranscriptName(sessionID string) string {
 	return sessionID + ".jsonl"
 }
 
-// subagentsDir is an optional subdirectory inside a session's Hive directory
-// where subagent transcripts may live, e.g. session_id=<id>/subagents/<file>.
 const subagentsDir = "subagents/"
 
 var (
 	sessionIDPattern = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
-	// An upload file name is a bare "<name>.jsonl" or "subagents/<name>.jsonl".
 	uploadNamePattern = regexp.MustCompile(`^(subagents/)?[A-Za-z0-9._-]+\.jsonl$`)
 )
 
@@ -485,8 +477,6 @@ func (s *S3Service) presignDownload(ctx context.Context, agentID, key string) (T
 	}, nil
 }
 
-// agentIDFromKey derives a subagent's id from its object key: the file base
-// name without the ".jsonl" extension (matching how transcripts are uploaded).
 func agentIDFromKey(key string) string {
 	return strings.TrimSuffix(baseName(key), ".jsonl")
 }

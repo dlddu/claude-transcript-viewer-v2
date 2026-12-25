@@ -5,41 +5,33 @@ import { TranscriptViewer } from './TranscriptViewer';
 describe('TranscriptViewer', () => {
   describe('rendering', () => {
     it('should render transcript viewer container', () => {
-      // Arrange & Act
       render(<TranscriptViewer />);
 
-      // Assert
       const container = screen.getByTestId('transcript-viewer');
       expect(container).toBeInTheDocument();
     });
 
     it('should display loading state initially', () => {
-      // Arrange & Act
       render(<TranscriptViewer />);
 
-      // Assert
       expect(screen.getByText(/loading/i)).toBeInTheDocument();
     });
   });
 
   describe('transcript display', () => {
     it('should display main transcript content when loaded', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript-1',
         content: 'This is a test transcript',
         timestamp: '2026-02-01T00:00:00Z',
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       expect(screen.getByText('This is a test transcript')).toBeInTheDocument();
     });
 
     it('should display subagent transcripts in expandable sections', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript-1',
         content: 'Main transcript',
@@ -52,38 +44,30 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       expect(screen.getByText('Test Subagent')).toBeInTheDocument();
     });
 
     it('should handle empty transcript gracefully', () => {
-      // Arrange & Act
       render(<TranscriptViewer transcript={null} />);
 
-      // Assert
       expect(screen.getByText(/no transcript available/i)).toBeInTheDocument();
     });
   });
 
   describe('error handling', () => {
     it('should display error message when transcript fetch fails', () => {
-      // Arrange
       const error = new Error('Failed to fetch transcript');
 
-      // Act
       render(<TranscriptViewer error={error} />);
 
-      // Assert
       expect(screen.getByText(/failed to fetch transcript/i)).toBeInTheDocument();
     });
   });
 
   describe('timeline integration - unified view', () => {
     it('should display messages in unified timeline when agentId field present', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -116,17 +100,13 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert - main message is visible directly
       expect(screen.getByText('Main agent message')).toBeInTheDocument();
-      // Subagent message is inside a collapsed group, so check for the group header
       expect(screen.getByTestId('subagent-group-header')).toBeInTheDocument();
     });
 
     it('should display message timestamps', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -159,19 +139,15 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const timestamps = screen.getAllByTestId('message-timestamp');
       expect(timestamps).toHaveLength(2);
-      // Timestamps should contain formatted date text
       expect(timestamps[0].textContent).toBeTruthy();
       expect(timestamps[1].textContent).toBeTruthy();
     });
 
     it('should render messages in chronological order', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -216,22 +192,18 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert - main messages are directly visible
       const mainMessages = container.querySelectorAll('.message:not(.message-subagent)');
       expect(mainMessages).toHaveLength(2);
       expect(mainMessages[0]).toHaveTextContent('First message');
       expect(mainMessages[1]).toHaveTextContent('Third message');
 
-      // Subagent group is between them
       const subagentGroup = container.querySelector('.subagent-group');
       expect(subagentGroup).toBeInTheDocument();
     });
 
     it('should visually distinguish subagent messages with a group container', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -264,17 +236,14 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert - subagent messages are wrapped in a group
       const subagentGroup = container.querySelector('.subagent-group');
       expect(subagentGroup).toBeInTheDocument();
       expect(subagentGroup).toHaveClass('subagent-group');
     });
 
     it('should display subagent name in group header', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -295,17 +264,14 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert - subagent name is shown in the group header
       const groupHeader = screen.getByTestId('subagent-group-header');
       expect(groupHeader).toBeInTheDocument();
       expect(groupHeader).toHaveTextContent('agent-a1b2c3d');
     });
 
     it('should apply different background color to subagent group', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -338,10 +304,8 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const mainMessage = container.querySelector('.message:not(.message-subagent)');
       const subagentGroup = container.querySelector('.subagent-group');
 
@@ -350,7 +314,6 @@ describe('TranscriptViewer', () => {
     });
 
     it('should identify main vs subagent by comparing agentId to session_id', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -383,10 +346,8 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert - main message is rendered directly, subagent is in a group
       const mainMessages = container.querySelectorAll('.message:not(.message-subagent)');
       expect(mainMessages[0]).not.toHaveClass('message-subagent');
 
@@ -395,7 +356,6 @@ describe('TranscriptViewer', () => {
     });
 
     it('should handle messages without agentId field gracefully', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -407,7 +367,6 @@ describe('TranscriptViewer', () => {
             timestamp: '2026-02-01T05:00:00Z',
             uuid: 'msg-001',
             parentUuid: null,
-            // No agentId field
             message: {
               role: 'user' as const,
               content: 'Legacy message',
@@ -416,15 +375,12 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       expect(screen.getByText('Legacy message')).toBeInTheDocument();
     });
 
     it('should display subagent name when available in group header', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -451,10 +407,8 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const groupHeader = screen.getByTestId('subagent-group-header');
       expect(groupHeader).toHaveTextContent('Data Analyzer');
     });
@@ -462,7 +416,6 @@ describe('TranscriptViewer', () => {
 
   describe('Subagent Group Collapse/Expand', () => {
     it('should render subagent groups collapsed by default', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -480,17 +433,14 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       expect(screen.getByTestId('subagent-group-header')).toBeInTheDocument();
       expect(screen.getByTestId('subagent-group-header')).toHaveAttribute('aria-expanded', 'false');
       expect(screen.queryByTestId('subagent-group-body')).not.toBeInTheDocument();
     });
 
     it('should expand subagent group when header is clicked', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -508,11 +458,9 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
       screen.getByTestId('subagent-group-header').click();
 
-      // Assert
       await waitFor(() => {
         expect(screen.getByTestId('subagent-group-body')).toBeInTheDocument();
         expect(screen.getByText('Subagent message')).toBeInTheDocument();
@@ -520,7 +468,6 @@ describe('TranscriptViewer', () => {
     });
 
     it('should collapse subagent group when header is clicked again', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -538,17 +485,14 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
       const header = screen.getByTestId('subagent-group-header');
 
-      // Expand
       header.click();
       await waitFor(() => {
         expect(screen.getByTestId('subagent-group-body')).toBeInTheDocument();
       });
 
-      // Collapse
       header.click();
       await waitFor(() => {
         expect(screen.queryByTestId('subagent-group-body')).not.toBeInTheDocument();
@@ -556,7 +500,6 @@ describe('TranscriptViewer', () => {
     });
 
     it('should display message count in group header', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -592,16 +535,13 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const count = screen.getByTestId('subagent-group-count');
       expect(count).toHaveTextContent('3 messages');
     });
 
     it('should display singular message count for single message group', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -619,16 +559,13 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const count = screen.getByTestId('subagent-group-count');
       expect(count).toHaveTextContent('1 message');
     });
 
     it('should group consecutive subagent messages from same agentId', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -664,17 +601,14 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert - only 1 subagent group
       const groups = container.querySelectorAll('.subagent-group');
       expect(groups).toHaveLength(1);
       expect(screen.getByTestId('subagent-group-count')).toHaveTextContent('3 messages');
     });
 
     it('should create separate groups for different subagents', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -701,16 +635,13 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const groups = container.querySelectorAll('.subagent-group');
       expect(groups).toHaveLength(2);
     });
 
     it('should maintain expand state of one group when toggling another', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -737,28 +668,23 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
       const headers = screen.getAllByTestId('subagent-group-header');
 
-      // Expand first group
       headers[0].click();
       await waitFor(() => {
         expect(headers[0]).toHaveAttribute('aria-expanded', 'true');
       });
 
-      // Expand second group
       headers[1].click();
       await waitFor(() => {
         expect(headers[1]).toHaveAttribute('aria-expanded', 'true');
       });
 
-      // First group should still be expanded
       expect(headers[0]).toHaveAttribute('aria-expanded', 'true');
     });
 
     it('should show tool details inside expanded subagent group', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -787,16 +713,13 @@ describe('TranscriptViewer', () => {
         ],
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Expand the subagent group first
       screen.getByTestId('subagent-group-header').click();
       await waitFor(() => {
         expect(screen.getByTestId('subagent-group-body')).toBeInTheDocument();
       });
 
-      // Then click the message to expand tool details
       screen.getByTestId('timeline-item').click();
       await waitFor(() => {
         expect(screen.getByTestId('tool-detail-view')).toBeInTheDocument();
@@ -807,7 +730,6 @@ describe('TranscriptViewer', () => {
 
   describe('Tool Detail View - tool_use and tool_result display', () => {
     it('should identify messages containing tool_use content blocks', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -837,17 +759,14 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       expect(screen.getByText('Let me analyze this for you.')).toBeInTheDocument();
       const toolIndicators = screen.queryAllByTestId('tool-use-indicator');
       expect(toolIndicators.length).toBeGreaterThan(0);
     });
 
     it('should display tool_use indicator for messages with tool_use blocks', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -876,16 +795,13 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const toolIndicator = container.querySelector('[data-testid="tool-use-indicator"]');
       expect(toolIndicator).toBeInTheDocument();
     });
 
     it('should not display tool indicator for messages without tool_use', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -906,16 +822,13 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const toolIndicator = container.querySelector('[data-testid="tool-use-indicator"]');
       expect(toolIndicator).not.toBeInTheDocument();
     });
 
     it('should make messages with tool_use clickable', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -944,17 +857,14 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { container } = render(<TranscriptViewer transcript={mockTranscript} />);
 
-      // Assert
       const messageWithTool = container.querySelector('[data-testid="timeline-item"]');
       expect(messageWithTool).toHaveAttribute('role', 'button');
       expect(messageWithTool).toHaveAttribute('aria-expanded');
     });
 
     it('should display tool details when tool_use message is expanded', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -983,21 +893,17 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
 
-      // Simulate click to expand
       messageWithTool.click();
 
-      // Assert - Tool detail view should be visible
       const toolDetailView = await findByTestId('tool-detail-view');
       expect(toolDetailView).toBeInTheDocument();
       expect(toolDetailView).toBeVisible();
     });
 
     it('should display tool name in expanded detail view', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1026,18 +932,15 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
       messageWithTool.click();
 
-      // Assert
       const toolName = await findByTestId('tool-name');
       expect(toolName).toHaveTextContent('DataAnalyzer');
     });
 
     it('should display tool ID in expanded detail view', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1066,18 +969,15 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
       messageWithTool.click();
 
-      // Assert
       const toolId = await findByTestId('tool-id');
       expect(toolId).toHaveTextContent('tool-001');
     });
 
     it('should display tool input as formatted JSON', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1106,24 +1006,20 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
       messageWithTool.click();
 
-      // Assert
       const toolInput = await findByTestId('tool-input');
       expect(toolInput).toBeInTheDocument();
       expect(toolInput).toHaveTextContent('file_path');
       expect(toolInput).toHaveTextContent('input.csv');
 
-      // Should contain pre or code element for JSON formatting
       const codeBlock = toolInput.querySelector('pre, code');
       expect(codeBlock).toBeInTheDocument();
     });
 
     it('should match and display tool_result for corresponding tool_use', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1170,20 +1066,17 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getAllByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const timelineItems = getAllByTestId('timeline-item');
       const messageWithTool = timelineItems[0];
       messageWithTool.click();
 
-      // Assert
       const toolOutput = await findByTestId('tool-output');
       expect(toolOutput).toBeInTheDocument();
       expect(toolOutput).toHaveTextContent('Analysis complete. Found 1000 rows.');
     });
 
     it('should collapse tool details when clicked again', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1212,19 +1105,15 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, queryByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
 
-      // First click - expand
       messageWithTool.click();
       const toolDetailView = await findByTestId('tool-detail-view');
       expect(toolDetailView).toBeVisible();
 
-      // Second click - collapse
       messageWithTool.click();
 
-      // Assert
       await waitFor(() => {
         const collapsedView = queryByTestId('tool-detail-view');
         expect(collapsedView).not.toBeInTheDocument();
@@ -1232,7 +1121,6 @@ describe('TranscriptViewer', () => {
     });
 
     it('should show error when tool_result contains error', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1280,20 +1168,17 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getAllByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const timelineItems = getAllByTestId('timeline-item');
       const messageWithTool = timelineItems[0];
       messageWithTool.click();
 
-      // Assert
       const toolOutput = await findByTestId('tool-output');
       expect(toolOutput).toHaveClass('tool-output-error');
       expect(toolOutput).toHaveTextContent('Error: File not found');
     });
 
     it('should support keyboard navigation for expand/collapse', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1322,22 +1207,18 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
 
-      // Simulate keyboard Enter
       messageWithTool.focus();
       fireEvent.keyDown(messageWithTool, { key: 'Enter' });
 
-      // Assert
       await waitFor(() => {
         expect(messageWithTool).toHaveAttribute('aria-expanded', 'true');
       });
     });
 
     it('should handle multiple tool_use blocks in the same message', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1372,12 +1253,10 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, findAllByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
       messageWithTool.click();
 
-      // Assert
       const toolDetailViews = await findAllByTestId('tool-detail-view');
       expect(toolDetailViews.length).toBeGreaterThanOrEqual(2);
     });
@@ -1385,7 +1264,6 @@ describe('TranscriptViewer', () => {
 
   describe('Task tool subagent_type display', () => {
     it('should display Task tool name with subagentType in brackets', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1414,16 +1292,13 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const toolNamesInline = getByTestId('tool-names-inline');
 
-      // Assert
       expect(toolNamesInline).toHaveTextContent('Task [test-writer]');
     });
 
     it('should display Task without brackets when no subagentType', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1452,17 +1327,14 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const toolNamesInline = getByTestId('tool-names-inline');
 
-      // Assert
       expect(toolNamesInline).toHaveTextContent('Task');
       expect(toolNamesInline).not.toHaveTextContent('[');
     });
 
     it('should not display brackets for non-Task tools', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1491,17 +1363,14 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const toolNamesInline = getByTestId('tool-names-inline');
 
-      // Assert
       expect(toolNamesInline).toHaveTextContent('Read');
       expect(toolNamesInline).not.toHaveTextContent('[');
     });
 
     it('should display Task tool name with subagentType in expanded detail view', async () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1530,18 +1399,15 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId, findByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const messageWithTool = getByTestId('timeline-item');
       messageWithTool.click();
 
-      // Assert
       const toolName = await findByTestId('tool-name');
       expect(toolName).toHaveTextContent('Task [codebase-analyzer]');
     });
 
     it('should handle multiple Task tools with different subagentTypes', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1576,16 +1442,13 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const toolNamesInline = getByTestId('tool-names-inline');
 
-      // Assert
       expect(toolNamesInline).toHaveTextContent('Task [analyzer], Task [formatter]');
     });
 
     it('should handle mixed Task and non-Task tools in same message', () => {
-      // Arrange
       const mockTranscript = {
         id: 'test-transcript',
         session_id: 'session-abc123',
@@ -1620,11 +1483,9 @@ describe('TranscriptViewer', () => {
         ]
       };
 
-      // Act
       const { getByTestId } = render(<TranscriptViewer transcript={mockTranscript} />);
       const toolNamesInline = getByTestId('tool-names-inline');
 
-      // Assert
       expect(toolNamesInline).toHaveTextContent('Read, Task [writer]');
     });
   });

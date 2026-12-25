@@ -57,7 +57,6 @@
   display: inline-block;
 }
 
-/* Subagent Group Styles */
 .subagent-group {
   margin-left: 2rem;
   border-left: 3px solid #ff9800;
@@ -255,7 +254,6 @@
   font-size: 1rem;
 }
 
-/* Tool Use Styles */
 .message-with-tool {
   cursor: pointer;
   transition: background-color 0.2s;
@@ -362,7 +360,6 @@
   color: #333;
 }
 
-/* JSON Syntax Highlighting */
 .json-key {
   color: #881391;
 }
@@ -396,7 +393,6 @@
   color: #c62828;
 }
 
-/* Debug Mode Styles */
 .debug-toggle {
   padding: 0.375rem 0.75rem;
   font-size: 0.75rem;
@@ -465,7 +461,6 @@
   color: #444;
 }
 
-/* TruncatedText Component Styles */
 .truncated-text {
   background: none;
   border: none;
@@ -557,7 +552,6 @@
   }
 }
 
-/* Mobile Layout Optimization */
 @media (max-width: 640px) {
   .message {
     padding: 0.5rem;

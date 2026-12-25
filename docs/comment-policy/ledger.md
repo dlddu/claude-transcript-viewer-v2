@@ -10,15 +10,15 @@
 | 2026-11-04 | `Dockerfile` | 6 | `280e38b60476` | 완료 | 유지 6줄 (이전 18줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/.env.example` | 29 | `bccf7514c649` | 완료 | 유지 29줄 (이전 36줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | — | `backend/cmd/datamodelcheck/catalog.go` | 25 | `1aebafbed393` | — | — |
-| — | `backend/migrations/migrations.go` | 1 | `214e7ebd4092` | — | — |
-| — | `backend/s3.go` | 61 | `af6162ee32f9` | — | — |
+| 2026-12-18 | `backend/migrations/migrations.go` | 1 | `214e7ebd4092` | 완료 | 유지 1줄 (이전 1줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
+| 2026-12-18 | `backend/s3.go` | 51 | `d9194a5a1f13` | 완료 | 유지 51줄 (이전 61줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
 | 2026-11-04 | `backend/s3_test.go` | 8 | `d898240a495f` | 완료 | 유지 8줄 (이전 61줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
-| — | `backend/seed.go` | 19 | `48526761f866` | — | — |
+| 2026-12-18 | `backend/seed.go` | 19 | `48526761f866` | 완료 | 유지 19줄 (이전 19줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
 | 2026-11-04 | `backend/seed_test.go` | 3 | `71dc865983cc` | 완료 | 유지 3줄 (이전 51줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/server.go` | 4 | `065b905ff544` | 완료 | 유지 4줄 (이전 6줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/server_test.go` | 2 | `700afdf08075` | 완료 | 유지 2줄 (이전 16줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/static.go` | 3 | `94876b23bd4a` | 완료 | 유지 3줄 (이전 5줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
-| — | `backend/store.go` | 41 | `e63fbe133ce3` | — | — |
+| 2026-12-18 | `backend/store.go` | 36 | `aee691a4b660` | 완료 | 유지 36줄 (이전 41줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
 | 2026-11-04 | `backend/store_test.go` | 2 | `ab1e1876656f` | 완료 | 유지 2줄 (이전 13줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/types.go` | 6 | `699ddd3b110e` | 완료 | 유지 6줄 (이전 11줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `e2e/playwright.config.ts` | 4 | `06192f594c56` | 완료 | 유지 4줄 (이전 4줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
@@ -54,11 +54,9 @@
 | 2026-11-04 | `frontend/src/components/LookupTabs.tsx` | 3 | `0090804ab6f1` | 완료 | 유지 3줄 (이전 3줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
 | 2026-11-04 | `frontend/src/components/MessageUuidLookup.test.tsx` | 1 | `ca93d17d6db6` | 완료 | 유지 1줄 (이전 82줄) — [2026-11-04-frontend-components](passes/2026-11-04-frontend-components.md) |
 | 2026-11-04 | `frontend/src/components/SessionList.test.tsx` | 8 | `fedf17a6a372` | 완료 | 유지 8줄 (이전 17줄) — [2026-11-04-frontend-components](passes/2026-11-04-frontend-components.md) |
-| — | `frontend/src/components/SessionList.tsx` | 19 | `589c453178f2` | — | — |
-| — | `frontend/src/components/TranscriptViewer.css` | 6 | `bec59778582d` | — | — |
+| 2026-12-18 | `frontend/src/components/SessionList.tsx` | 18 | `5e6ebf026b1f` | 완료 | 유지 18줄 (이전 19줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
 | 2026-11-04 | `frontend/src/components/TranscriptViewer.no-subagents.test.tsx` | 2 | `5ce7e028848e` | 완료 | 유지 2줄 (이전 33줄) — [2026-11-04-frontend-components](passes/2026-11-04-frontend-components.md) |
-| — | `frontend/src/components/TranscriptViewer.test.tsx` | 139 | `f81b1554f810` | — | — |
-| — | `frontend/src/components/TranscriptViewer.tsx` | 13 | `8c6b58c746dd` | — | — |
+| 2026-12-18 | `frontend/src/components/TranscriptViewer.tsx` | 2 | `b724f406ad45` | 완료 | 유지 2줄 (이전 13줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
 | 2026-11-04 | `frontend/src/hooks/useTranscriptData.test.ts` | 1 | `bff5131fbd22` | 완료 | 유지 1줄 (이전 22줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
 | 2026-11-04 | `frontend/src/hooks/useTranscriptData.ts` | 2 | `3cf93d364811` | 완료 | 유지 2줄 (이전 2줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
 | 2026-11-04 | `frontend/src/types/transcript.ts` | 8 | `921fdeb467e9` | 완료 | 유지 8줄 (이전 10줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
@@ -67,8 +65,7 @@
 | 2026-11-04 | `frontend/src/utils/loadTranscript.ts` | 11 | `d3600c91eb56` | 완료 | 유지 11줄 (이전 12줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
 | 2026-11-04 | `frontend/src/utils/parseUuid.ts` | 2 | `64ad8948e9ec` | 완료 | 유지 2줄 (이전 12줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
 | 2026-11-04 | `frontend/src/utils/truncate.ts` | 3 | `bf019956189e` | 완료 | 유지 3줄 (이전 34줄) — [2026-11-04-frontend-utils](passes/2026-11-04-frontend-utils.md) |
-| — | `frontend/src/vite-env.d.ts` | 3 | `02f186b382c4` | — | — |
-| — | `frontend/tsconfig.json` | 3 | `42b7ca7f831a` | — | — |
+| 2026-12-18 | `frontend/src/vite-env.d.ts` | 3 | `02f186b382c4` | 완료 | 유지 3줄 (이전 3줄) — [2026-12-18-backend-frontend-core](passes/2026-12-18-backend-frontend-core.md) |
 | 2026-11-04 | `k8s/app/configmap.example.yaml` | 9 | `a5aa89da04f7` | 완료 | 유지 9줄 (이전 9줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `k8s/app/deployment.yaml` | 12 | `11e40f488d64` | 완료 | 유지 12줄 (이전 14줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `k8s/app/pvc.yaml` | 4 | `6391932b31d9` | 완료 | 유지 4줄 (이전 4줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
