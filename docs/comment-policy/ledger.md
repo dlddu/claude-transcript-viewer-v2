@@ -5,8 +5,8 @@
 | 판정일 | 범위 | 현재 주석 줄 수 | 지문 | 판정 | 결과 |
 |---|---|---|---|---|---|
 | 2026-11-04 | `.env.example` | 23 | `08f312280868` | 완료 | 유지 23줄 (이전 32줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
-| — | `.github/workflows/docker-publish.yml` | 2 | `a5915a1f638e` | — | — |
-| — | `.github/workflows/test.yml` | 25 | `6200cfb786c9` | — | — |
+| 2026-12-25 | `.github/workflows/docker-publish.yml` | 2 | `a5915a1f638e` | 완료 | 유지 2줄 (이전 2줄) — [2026-12-25-github-workflows](passes/2026-12-25-github-workflows.md) |
+| 2026-12-25 | `.github/workflows/test.yml` | 25 | `6200cfb786c9` | 완료 | 유지 25줄 (이전 25줄) — [2026-12-25-github-workflows](passes/2026-12-25-github-workflows.md) |
 | 2026-11-04 | `Dockerfile` | 6 | `280e38b60476` | 완료 | 유지 6줄 (이전 18줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/.env.example` | 29 | `bccf7514c649` | 완료 | 유지 29줄 (이전 36줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | — | `backend/cmd/datamodelcheck/catalog.go` | 25 | `1aebafbed393` | — | — |
