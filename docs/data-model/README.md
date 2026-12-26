@@ -21,6 +21,8 @@
 
 표는 [`fullscan-criteria.md`](fullscan-criteria.md)에 있다. 지원 인덱스가 없는 패턴의 현황은 카탈로그의 지원 칸에 적는다 — 그 값은 엔진 플랜이 정한다.
 
+기준의 「관측 가능한 근거」 칸에는 그 기준이 적용되는 패턴 ID를 적는다 — 체커가 그 포함을 확인해 기준과 패턴의 짝이 어긋나지 않게 한다.
+
 ## 추출 제외 범위
 
 - 테스트(`_test.go`), 체커(`backend/cmd/datamodelcheck/`), 마이그레이션과 그 적용기(`backend/migrations/`)는 쿼리 지점이 아니라 도구이므로 뺀다. 제품 경로의 쿼리는 뺀 것이 없다.
@@ -45,6 +47,6 @@ cd backend && go run ./cmd/datamodelcheck [--json] [--root ..]
 
 - 엔진: `modernc.org/sqlite` v1.34.4 — 운영과 같은 드라이버. 빈 DB에 `backend/migrations`를 `migrations.Apply`(`Store.migrate`가 부르는 같은 적용기)로 전부 적용한 뒤 `PRAGMA`로 카탈로그를 읽는다.
 - 종료 코드: 0 정합 · 1 위반 · 2 판정 불가(README·블록·마이그레이션·ERD·카탈로그 파싱 실패).
-- 현재 구현 범위: 불변식 1(ERD ↔ 스키마), 불변식 2(카탈로그 ↔ 코드 쿼리 지점 — 형태 기준 양방향 대조와 수동 형태 지점 집합 대조), 지점 후보 수집(C4). 불변식 3(지원 칸 ↔ 빈 DB 쿼리 플랜)은 `unimplemented` 위반으로 보고한다 — 그 전에는 종료 코드가 0이 되지 않는다.
-- 카탈로그의 지원 칸은 불변식 3이 채운다 — 현재 모든 패턴 행이 `미판정(불변식 3)`이다.
-- CI: 아직 연결하지 않았다.
+- 현재 구현 범위: 불변식 1(ERD ↔ 스키마), 불변식 2(카탈로그 ↔ 코드 쿼리 지점 — 형태 기준 양방향 대조와 수동 형태 지점 집합 대조), 불변식 3(지원 칸 ↔ 빈 DB 쿼리 플랜 — SQLite `EXPLAIN QUERY PLAN`, `ANALYZE` 없음. 인덱스 조건이 붙은 접근(`SEARCH … USING [COVERING] INDEX`·`USING INTEGER PRIMARY KEY`·`USING PRIMARY KEY`)은 지원, 그 밖의 접근(`SCAN …`·`SCAN … USING INDEX`)은 풀스캔이다. 정렬 단계는 표시만 하고 판정하지 않는다), 미사용 인덱스 양방향 대조, 지점 후보 수집(C4).
+- 지원 칸이 `—`인 패턴은 접근 조건 없는 쓰기(`INSERT`·`ON CONFLICT`)다 — 불변식 3에서 빠진다.
+- CI: 아직 연결하지 않았다 — 세 불변식이 처음 참이 된 시점이므로 연결할 때의 모드는 `gate`다.
