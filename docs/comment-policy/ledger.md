@@ -42,7 +42,8 @@
 | 2026-11-04 | `e2e/tests/timeline-expand-collapse.spec.ts` | 1 | `808efe6fcd4b` | 완료 | 유지 1줄 (이전 17줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | 2026-11-04 | `e2e/tests/timeline-unified.spec.ts` | 2 | `09b74a0f3c52` | 완료 | 유지 2줄 (이전 28줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | — | `e2e/tests/tool-call-display.spec.ts` | 101 | `850bc9ca562a` | — | — |
-| — | `e2e/tests/transcript-delete-api.spec.ts` | 50 | `2a508b28fb33` | — | — |
+| — | `e2e/tests/transcript-delete-api.spec.ts` | 38 | `0d59da1bfa44` | — | — |
+| — | `e2e/tests/transcript-delete-retry-safety.spec.ts` | 21 | `e3b060af35b7` | — | — |
 | — | `e2e/tests/transcript-direct-download.spec.ts` | 42 | `7509990326cd` | — | — |
 | 2026-11-04 | `e2e/tests/transcript-not-found.spec.ts` | 1 | `337f94c36c47` | 완료 | 유지 1줄 (이전 18줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | 2026-11-04 | `e2e/tests/transcript-session-prefix.spec.ts` | 2 | `2e9f0a80644e` | 완료 | 유지 2줄 (이전 24줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
