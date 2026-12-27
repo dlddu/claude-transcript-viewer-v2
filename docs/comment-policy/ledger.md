@@ -34,21 +34,21 @@
 | 2026-11-04 | `e2e/tests/session-list-delete.spec.ts` | 3 | `833e688e06dc` | 완료 | 유지 3줄 (이전 18줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | 2026-11-04 | `e2e/tests/session-list-order.spec.ts` | 2 | `95b62ef11d68` | 완료 | 유지 2줄 (이전 17줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | 2026-11-04 | `e2e/tests/static-cache-headers.spec.ts` | 2 | `cf9c38244421` | 완료 | 유지 2줄 (이전 24줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
-| — | `e2e/tests/support/backend-instance.ts` | 15 | `762e6dc10ab9` | — | — |
-| — | `e2e/tests/support/empty-backend.ts` | 7 | `9b7ff335e14a` | — | — |
-| — | `e2e/tests/support/session-list.ts` | 22 | `9087aa52a500` | — | — |
-| — | `e2e/tests/support/timeline.ts` | 14 | `adff08f96e63` | — | — |
-| — | `e2e/tests/support/transcript-api.ts` | 22 | `cccc470257de` | — | — |
+| 2026-11-27 | `e2e/tests/support/backend-instance.ts` | 6 | `fa09eb80f690` | 완료 | 유지 6줄 (이전 15줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
+| 2026-11-27 | `e2e/tests/support/empty-backend.ts` | 5 | `c96242107cf0` | 완료 | 유지 5줄 (이전 7줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
+| 2026-11-27 | `e2e/tests/support/session-list.ts` | 11 | `d2137b065115` | 완료 | 유지 11줄 (이전 22줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
+| 2026-11-27 | `e2e/tests/support/timeline.ts` | 2 | `515abb071e19` | 완료 | 유지 2줄 (이전 14줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
+| 2026-11-27 | `e2e/tests/support/transcript-api.ts` | 12 | `6b81121689b7` | 완료 | 유지 12줄 (이전 22줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
 | 2026-11-04 | `e2e/tests/timeline-expand-collapse.spec.ts` | 1 | `808efe6fcd4b` | 완료 | 유지 1줄 (이전 17줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | 2026-11-04 | `e2e/tests/timeline-unified.spec.ts` | 2 | `09b74a0f3c52` | 완료 | 유지 2줄 (이전 28줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
-| — | `e2e/tests/tool-call-display.spec.ts` | 101 | `850bc9ca562a` | — | — |
-| — | `e2e/tests/transcript-delete-api.spec.ts` | 38 | `0d59da1bfa44` | — | — |
-| — | `e2e/tests/transcript-delete-retry-safety.spec.ts` | 21 | `e3b060af35b7` | — | — |
-| — | `e2e/tests/transcript-direct-download.spec.ts` | 42 | `7509990326cd` | — | — |
+| 2026-11-27 | `e2e/tests/tool-call-display.spec.ts` | 2 | `afc7377211d5` | 완료 | 유지 2줄 (이전 101줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
+| 2026-12-27 | `e2e/tests/transcript-delete-api.spec.ts` | 13 | `baf2b8c04809` | 완료 | 유지 13줄 (이전 38줄) — [2026-12-27-e2e-delete-api-and-retry-safety](passes/2026-12-27-e2e-delete-api-and-retry-safety.md) |
+| 2026-12-27 | `e2e/tests/transcript-delete-retry-safety.spec.ts` | 8 | `dbbecd841abf` | 완료 | 유지 8줄 (이전 21줄) — [2026-12-27-e2e-delete-api-and-retry-safety](passes/2026-12-27-e2e-delete-api-and-retry-safety.md) |
+| 2026-11-27 | `e2e/tests/transcript-direct-download.spec.ts` | 10 | `e2a76551cd8d` | 완료 | 유지 10줄 (이전 42줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
 | 2026-11-04 | `e2e/tests/transcript-not-found.spec.ts` | 1 | `337f94c36c47` | 완료 | 유지 1줄 (이전 18줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
 | 2026-11-04 | `e2e/tests/transcript-session-prefix.spec.ts` | 2 | `2e9f0a80644e` | 완료 | 유지 2줄 (이전 24줄) — [2026-11-04-e2e-specs](passes/2026-11-04-e2e-specs.md) |
-| — | `e2e/tests/transcript-upload-api.spec.ts` | 27 | `91b4f9578191` | — | — |
-| — | `e2e/tests/truncation-and-timestamps.spec.ts` | 46 | `4799201f4ecd` | — | — |
+| 2026-11-27 | `e2e/tests/transcript-upload-api.spec.ts` | 8 | `b6316d32dce2` | 완료 | 유지 8줄 (이전 27줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
+| 2026-11-27 | `e2e/tests/truncation-and-timestamps.spec.ts` | 8 | `8fb58a6b3b32` | 완료 | 유지 8줄 (이전 46줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
 | 2026-11-04 | `frontend/.env.example` | 5 | `e50978a86bfd` | 완료 | 유지 5줄 (이전 7줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `frontend/src/App.tsx` | 10 | `4241d66e7268` | 완료 | 유지 10줄 (이전 14줄) — [2026-11-04-frontend-components](passes/2026-11-04-frontend-components.md) |
 | 2026-11-04 | `frontend/src/components/LookupTabs.test.tsx` | 2 | `1f21cb06af85` | 완료 | 유지 2줄 (이전 82줄) — [2026-11-04-frontend-components](passes/2026-11-04-frontend-components.md) |
@@ -86,8 +86,7 @@
 |---|---|---|---|---|---|
 | 2026-11-04 | `backend/s3_test.go` | 1 | `35f64c49f9c9` | 완료 | 유지 1줄 (이전 1줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
 | 2026-11-04 | `backend/seed_test.go` | 1 | `442e71803f41` | 완료 | 유지 1줄 (이전 1줄) — [2026-11-04-backend-config-k8s](passes/2026-11-04-backend-config-k8s.md) |
-| — | `e2e/tests/tool-call-display.spec.ts` | 1 | `95bba09839ed` | — | — |
-| — | `e2e/tests/truncation-and-timestamps.spec.ts` | 2 | `1bb1fd7caebc` | — | — |
+| 2026-11-27 | `e2e/tests/truncation-and-timestamps.spec.ts` | 2 | `1bb1fd7caebc` | 완료 | 유지 2줄 (이전 2줄) — [2026-11-27-e2e-specs-and-support](passes/2026-11-27-e2e-specs-and-support.md) |
 | 2026-11-04 | `frontend/src/components/TranscriptViewer.truncation.test.tsx` | 1 | `e491de62fc79` | 완료 | 유지 1줄 (이전 3줄) — [2026-11-04-frontend-components](passes/2026-11-04-frontend-components.md) |
 
 ## docstring (D)
