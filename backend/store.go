@@ -11,6 +11,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
+// ErrSessionNotMapped is returned when a session id has no row in the session→S3-key mapping table.
 var ErrSessionNotMapped = errors.New("session id is not mapped to an S3 key")
 
 // Store persists the mapping between a session id and the S3 key prefix

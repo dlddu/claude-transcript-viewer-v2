@@ -32,6 +32,7 @@ async function errorMessage(response: Response, fallback: string): Promise<strin
       return data.error;
     }
   } catch {
+    // Body was not JSON; use the fallback below.
   }
   return `${fallback}: ${response.statusText}`;
 }

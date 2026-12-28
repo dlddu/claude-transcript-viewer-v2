@@ -36,6 +36,7 @@ type Presigner interface {
 	PresignGetObject(ctx context.Context, in *s3.GetObjectInput, opts ...func(*s3.PresignOptions)) (*v4.PresignedHTTPRequest, error)
 }
 
+// SessionStore maps a session id to the S3 key prefix holding its transcript files.
 type SessionStore interface {
 	GetSessionPrefix(ctx context.Context, sessionID string) (string, error)
 	PutSession(ctx context.Context, sessionID, s3Prefix string) error

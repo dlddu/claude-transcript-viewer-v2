@@ -1,12 +1,12 @@
 # 2026-12-18 · backend 저장소·S3·시드 + frontend 세션 목록·트랜스크립트 뷰어
 
-범위(줄머리 주석 305줄 → 130줄): `backend/migrations/migrations.go`, `backend/s3.go`, `backend/seed.go`, `backend/store.go`, `frontend/src/components/SessionList.tsx`, `frontend/src/components/TranscriptViewer.tsx`, `frontend/src/vite-env.d.ts`. 줄머리 주석이 0줄이 된 `frontend/src/components/TranscriptViewer.css`·`frontend/src/components/TranscriptViewer.test.tsx`·`frontend/tsconfig.json`의 원장 행은 삭제했다. 이 슬라이스는 열린 PR(#113: `e2e/tests/transcript-delete-api.spec.ts`, #116: `backend/cmd/datamodelcheck/catalog.go`)과 겹치는 파일과 `.github/workflows/` 27줄을 제외한 것이고, 정의의 400줄 예산 안(305줄)에 들어간다. `backend/store.go`·`backend/s3.go`·`backend/seed.go`·`backend/migrations/`는 수동 승인 케이스 경로(MA3)라 이 PR은 사람 승인을 거친다.
+범위(줄머리 주석 305줄 → 133줄): `backend/migrations/migrations.go`, `backend/s3.go`, `backend/seed.go`, `backend/store.go`, `frontend/src/components/SessionList.tsx`, `frontend/src/components/TranscriptViewer.tsx`, `frontend/src/vite-env.d.ts`. 줄머리 주석이 0줄이 된 `frontend/src/components/TranscriptViewer.css`·`frontend/src/components/TranscriptViewer.test.tsx`·`frontend/tsconfig.json`의 원장 행은 삭제했다. 이 슬라이스는 열린 형제 PR(#115: `e2e/tests/`, #118: `.github/workflows/`, #120: `backend/cmd/datamodelcheck/catalog.go`)이 맡은 파일과 겹치지 않으며, 정의의 400줄 예산 안(305줄)에 들어간다. `backend/store.go`·`backend/s3.go`·`backend/seed.go`·`backend/migrations/`는 수동 승인 케이스 경로(MA3)라 이 PR은 사람 승인을 거친다.
 
 ## 제거 목록
 
 | 불필요 유형 | 대상 |
 |---|---|
-| 코드 재진술 | `backend/s3.go`의 `SessionStore`·`defaultUploadTTL`·`mainTranscriptName`·`subagentsDir`·`uploadNamePattern`·`agentIDFromKey` doc, `backend/store.go`의 `ErrSessionNotMapped`·`GetSessionPrefix`·`ListSessionIDs` doc, `frontend/src/components/SessionList.tsx`의 catch 폴백 설명, `frontend/src/components/TranscriptViewer.tsx`의 헬퍼 설명·상태 분기 설명·JSX 섹션 주석 |
+| 코드 재진술 | `backend/s3.go`의 `defaultUploadTTL`·`mainTranscriptName`·`subagentsDir`·`uploadNamePattern`·`agentIDFromKey` doc, `backend/store.go`의 `GetSessionPrefix`·`ListSessionIDs` doc, `frontend/src/components/TranscriptViewer.tsx`의 헬퍼 설명·상태 분기 설명·JSX 섹션 주석 |
 | 저장소 문서 재진술 | 없음 |
 | PR·커밋 이력 재진술 | 없음 |
 | 작업 흔적 | `frontend/src/components/TranscriptViewer.test.tsx`의 `// Arrange`·`// Act`·`// Assert` 표지와 단언별 풀이(139줄) |
@@ -23,6 +23,7 @@
 | `backend/migrations/migrations.go` `Apply` doc | 1 | 정책 수준 — 대문자 top-level 식별자 `Apply`의 식별자 이름으로 시작하는 1줄 doc 주석이라 사유를 따로 대지 않는다. |
 | `backend/s3.go` `S3API` doc | 2 | 지우면 `S3API`를 `*s3.Client` 전체가 아니라 부분 집합으로 둔 이유(테스트가 네트워크 없이 가짜를 대체하려 함)를 몰라, 인터페이스를 넓혀 테스트 대체를 잃는다. |
 | `backend/s3.go` `Presigner` doc | 2 | 지우면 이 인터페이스를 만족하는 AWS SDK 타입(`*s3.PresignClient`)과 테스트의 가짜 대체 방법을 몰라, 어떤 타입을 주어야 하는지 다시 찾아야 한다. |
+| `backend/s3.go` `SessionStore` doc | 1 | 정책 수준 — 대문자 top-level 식별자 `SessionStore`의 식별자 이름으로 시작하는 1줄 doc 주석이라 사유를 따로 대지 않는다. |
 | `backend/s3.go` `defaultDownloadTTL` doc | 3 | 지우면 다운로드 presigned URL 수명이 왜 5분인지(브라우저가 매니페스트를 받은 직후 받으므로 그 왕복만 버티면 된다)를 몰라, 수명을 임의로 늘리거나 줄여 배포를 망칠 수 있다. |
 | `backend/s3.go` `PublicEndpoint` doc | 4 | 지우면 SigV4가 Host 헤더에 서명하므로 브라우저가 닿는 공개 엔드포인트로 서명해야 한다는 함정을 몰라, 내부 엔드포인트로 서명해 브라우저 업로드가 전부 실패한다. |
 | `backend/s3.go` `UploadURLRequest` doc | 3 | 지우면 업로드 URL이 어느 파일의 것인지 정하는 규약(기본값 `<session_id>.jsonl`, subagent는 `agent-*.jsonl` override)을 몰라, subagent 업로드가 본체 파일을 덮어쓴다. |
@@ -44,6 +45,7 @@
 | `backend/seed.go` `seedCreatedAtStep` doc | 2 | 지우면 fixture 간 간격이 RFC3339 초 해상도에서 서로 다른 값이어야 하는 이유를 몰라, stamp가 겹쳐 순서가 밀린다. |
 | `backend/seed.go` fixture 순번 주석 | 2 | 지우면 `os.ReadDir`가 이름순으로 정렬되어 순번이 안정적이라는 전제를 몰라, 디렉터리 순서에 의존하는 버그를 낸다. |
 | `backend/seed.go` `seedSubagents` doc | 3 | 지우면 두 배치(`<session>/agent-*.jsonl`, `<session>/subagents/*.jsonl`)를 모두 받아야 한다는 규약을 몰라, 한쪽 형식의 fixture가 조용히 누락된다. |
+| `backend/store.go` `ErrSessionNotMapped` doc | 1 | 정책 수준 — 대문자 top-level 식별자 `ErrSessionNotMapped`의 식별자 이름으로 시작하는 1줄 doc 주석이라 사유를 따로 대지 않는다. |
 | `backend/store.go` `Store` doc | 3 | 지우면 이 매핑이 어떤 세션이 존재하고 어디서 읽을지의 진실원이라는 사실(소유 데이터 모델이 ERD로 위임한 부분)을 몰라, 다른 곳에서 세션 존재를 따지러 간다. |
 | `backend/store.go` `OpenStore` doc | 3 | 지우면 CGO 없이 빌드되도록 순수 Go 드라이버(`modernc.org/sqlite`)를 쓰는 이유를 몰라, 드라이버를 바꾼다. |
 | `backend/store.go` 커넥션 1개 주석 | 2 | 지우면 `SetMaxOpenConns(1)`이 "database is locked" 경합을 피하려는 저부하 대응의 조치임을 몰라, 풀을 늘려 lock 오류를 다시 낸다. |
@@ -56,6 +58,7 @@
 | `frontend/src/components/SessionList.tsx` 세션 열기 경로 doc | 2 | 지우면 세션 열기가 manifest에서 직접 S3 다운로드로 이어지는 경로를 재사용해 본문이 백엔드를 지나지 않는다는 사실을 몰라, 백엔드를 경유하도록 바꾼다. |
 | `frontend/src/components/SessionList.tsx` `formatCreatedAt` doc | 3 | 지우면 UTC 고정 포맷(`toLocaleString` 대신)이 타임존에 의존하지 않고 테스트에서 결정적이 되도록 한 이유를 몰라, 로케일 포맷으로 바꾸어 스냅샷이 흔들린다. |
 | `frontend/src/components/SessionList.tsx` `errorMessage` doc | 2 | 지우면 백엔드 오류 본문(`{error}`)을 읽고 상태 텍스트로 폴백한다는 계약을 몰라, 오류 메시지 형태가 달라진다. |
+| `frontend/src/components/SessionList.tsx` catch 폴백 설명 | 1 | 지우면 `catch {}` 가 빈 블록으로 남아 ESLint `no-empty` 가 실패하고, 본문이 JSON 이 아닐 때 조용히 폴백으로 넘어가는 경로라는 사실을 몰라, 오류를 잡으려고 catch 안에 임의 처리를 넣는다. |
 | `frontend/src/components/SessionList.tsx` `SessionList` doc | 4 | 지우면 목록 API(`GET /api/transcripts`)가 이미 최신순으로 준다는 사실을 몰라, 클라이언트에 정렬을 또 넣는다. |
 | `frontend/src/components/SessionList.tsx` React 배칭 doc | 2 | 지우면 데이터와 로딩 플래그가 한 번에 settle해 목록이 빈 화면으로 깜빡이지 않는다는 이유를 몰라, 로딩 표시를 따로 토글해 깜빡임을 만든다. |
 | `frontend/src/components/SessionList.tsx` 필터 doc | 2 | 지우면 검색이 클라이언트 부분 일치(대소문자 무시)이고 운영 규모가 작아 이미 받은 목록을 브라우저에서 거른다는 전제를 몰라, 서버 검색 API를 새로 만든다. |
