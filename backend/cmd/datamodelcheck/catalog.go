@@ -10,8 +10,7 @@ import (
 	"strings"
 )
 
-// catalog.go — 불변식 2(카탈로그 ↔ 코드 쿼리 지점)의 양쪽 파싱.
-//
+// 불변식 2(카탈로그 ↔ 코드 쿼리 지점)의 양쪽 파싱 — 정의는 docs/data-model/README.md.
 // 대상: docs/data-model/query-patterns.md (패턴 표 · 수동 형태 표 · 미사용 인덱스 표)
 // 코드: scope − exclude 안의 site ERE에 걸리는 줄 → (호출 지점, 형태) 또는 (호출 지점, 추출 불가 사유)
 
@@ -34,9 +33,6 @@ type catalog struct {
 	Manual   []manualRow
 }
 
-// ---------------------------------------------------------------- 문서 파싱
-
-// sectionBody returns the body of a "## <name>" section.
 func sectionBody(text, name string) (string, bool) {
 	lines := strings.Split(text, "\n")
 	var b strings.Builder
@@ -59,7 +55,6 @@ func sectionBody(text, name string) (string, bool) {
 	return b.String(), found
 }
 
-// splitTableRow splits a markdown table row on unescaped pipes.
 func splitTableRow(line string) []string {
 	line = strings.TrimSpace(line)
 	line = strings.TrimPrefix(line, "|")
@@ -105,7 +100,6 @@ func isSeparatorRow(cells []string) bool {
 	return true
 }
 
-// tableRows returns the data rows of the first markdown table in body.
 func tableRows(body string) ([][]string, error) {
 	lines := strings.Split(body, "\n")
 	for i := 0; i < len(lines); i++ {
@@ -138,7 +132,6 @@ func cell(s string) string {
 	return s
 }
 
-// canonShape normalizes a 「형태」 cell to the canonical comparison form.
 func canonShape(s string) string {
 	parts := strings.Split(s, "|")
 	out := make([]string, 0, len(parts))
@@ -199,8 +192,6 @@ func parseCatalog(path string) (*catalog, error) {
 	return cat, nil
 }
 
-// ---------------------------------------------------------------- 코드 지점
-
 type codeSite struct {
 	File   string `json:"file"`
 	Line   int    `json:"line"`
@@ -211,7 +202,6 @@ type codeSite struct {
 	Reason string `json:"reason,omitempty"`
 }
 
-// execGit runs a git command and returns its stdout.
 func execGit(args ...string) ([]byte, error) {
 	out, err := exec.Command("git", args...).Output()
 	if err != nil {
@@ -242,9 +232,6 @@ func funcContexts(lines []string) map[int]string {
 	return ctx
 }
 
-// extractCallSQL scans the argument list of the call whose '(' is at openIdx and returns
-// the first SQL-looking string literal. found is false when the argument list holds no
-// string literal at all (SQL passed as a variable).
 func extractCallSQL(src string, openIdx int) (sql string, found bool, hasLiteral bool) {
 	depth := 0
 	var literals []string
@@ -289,7 +276,6 @@ func extractCallSQL(src string, openIdx int) (sql string, found bool, hasLiteral
 	return "", false, len(literals) > 0
 }
 
-// collectSites finds every site candidate and computes its call site and form.
 func collectSites(root string, sc *scope) ([]codeSite, error) {
 	siteRE := regexp.MustCompile(sc.site)
 	excl := regexp.MustCompile(sc.exclude)
@@ -353,8 +339,6 @@ func collectSites(root string, sc *scope) ([]codeSite, error) {
 	return out, nil
 }
 
-// ---------------------------------------------------------------- 형태 계산
-
 var (
 	reShapeInsert = regexp.MustCompile(`(?i)^insert\s+into\s+([a-z_][a-z0-9_]*)`)
 	reShapeUpdate = regexp.MustCompile(`(?i)^update\s+([a-z_][a-z0-9_]*)`)
@@ -385,8 +369,6 @@ func uniqSort(in []string) []string {
 	return out
 }
 
-// parseShape computes the canonical 「형태」 of one SQL statement.
-// ok is false when the statement is not one this checker can read statically.
 func parseShape(sql string) (string, bool) {
 	s := strings.ToLower(strings.Join(strings.Fields(sql), " "))
 
@@ -489,7 +471,6 @@ func parseShape(sql string) (string, bool) {
 		op, strings.Join(tables, ","), eqCell(eq), rangeCell(rng), orderCell(order)), true
 }
 
-// eqCell / rangeCell / orderCell render one 「형태」 cell. An empty cell is "-".
 func eqCell(items []string) string {
 	if len(items) == 0 {
 		return "-"
@@ -511,8 +492,6 @@ func orderCell(items []string) string {
 	return "order(" + strings.Join(items, ", ") + ")"
 }
 
-// ---------------------------------------------------------------- 불변식 2 판정
-
 func contains(list []string, s string) bool {
 	for _, x := range list {
 		if x == s {
@@ -522,7 +501,6 @@ func contains(list []string, s string) bool {
 	return false
 }
 
-// judgeCatalog compares the code's query sites with the catalog in both directions.
 func judgeCatalog(cat *catalog, sites []codeSite) []violation {
 	var vs []violation
 
@@ -541,7 +519,6 @@ func judgeCatalog(cat *catalog, sites []codeSite) []violation {
 		manualBySite[m.Site] = m
 	}
 
-	// 코드 → 카탈로그
 	for _, s := range sites {
 		if s.Shape == "" {
 			if _, ok := manualBySite[s.Call]; !ok {
@@ -567,7 +544,6 @@ func judgeCatalog(cat *catalog, sites []codeSite) []violation {
 		}
 	}
 
-	// 카탈로그 → 코드
 	for _, p := range cat.Patterns {
 		alive := 0
 		for _, call := range p.Sites {
@@ -596,7 +572,6 @@ func judgeCatalog(cat *catalog, sites []codeSite) []violation {
 		}
 	}
 
-	// 수동 형태 ↔ 코드의 추출 불가 지점 (양방향)
 	for _, m := range cat.Manual {
 		found := false
 		for _, s := range live[m.Site] {
