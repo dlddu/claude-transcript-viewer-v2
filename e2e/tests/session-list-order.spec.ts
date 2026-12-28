@@ -41,9 +41,9 @@ test.describe('Session List Order (SL-AC2)', () => {
     const listOverflows = await list.evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(listOverflows).toBe(false);
 
-    const pageOverflows = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-    );
+    const pageOverflows = await page
+      .locator('html')
+      .evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(pageOverflows).toBe(false);
   });
 
@@ -57,9 +57,9 @@ test.describe('Session List Order (SL-AC2)', () => {
     const listOverflows = await list.evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(listOverflows).toBe(false);
 
-    const pageOverflows = await page.evaluate(
-      () => document.documentElement.scrollWidth > document.documentElement.clientWidth
-    );
+    const pageOverflows = await page
+      .locator('html')
+      .evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(pageOverflows).toBe(false);
   });
 });
