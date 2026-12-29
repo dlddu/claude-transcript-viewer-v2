@@ -10,13 +10,17 @@
 
 | ID | 형태 | 지원 인덱스 또는 허용 사유 | 호출 지점 |
 |---|---|---|---|
-| `Q-01` | `select transcript_sessions \| eq(session_id) \| - \| -` | 미판정(불변식 3) | `backend/store.go::Store::GetSessionPrefix` |
-| `Q-02` | `upsert transcript_sessions \| eq(session_id) \| - \| -` | 미판정(불변식 3) | `backend/store.go::Store::PutSessionAt` |
-| `Q-03` | `delete transcript_sessions \| eq(session_id) \| - \| -` | 미판정(불변식 3) | `backend/store.go::Store::DeleteSession` |
-| `Q-04` | `select transcript_sessions \| - \| - \| order(created_at desc, session_id desc)` | 미판정(불변식 3) | `backend/store.go::Store::ListSessions` |
-| `Q-05` | `select transcript_sessions \| - \| - \| order(session_id asc)` | 미판정(불변식 3) | `backend/store.go::Store::ListSessionIDs` |
+| `Q-01` | `select transcript_sessions \| eq(session_id) \| - \| -` | `PK(transcript_sessions)` | `backend/store.go::Store::GetSessionPrefix` |
+| `Q-02` | `upsert transcript_sessions \| eq(session_id) \| - \| -` | `—` | `backend/store.go::Store::PutSessionAt` |
+| `Q-03` | `delete transcript_sessions \| eq(session_id) \| - \| -` | `PK(transcript_sessions)` | `backend/store.go::Store::DeleteSession` |
+| `Q-04` | `select transcript_sessions \| - \| - \| order(created_at desc, session_id desc)` | 풀스캔 허용(F1): 접근 조건이 없어 결과가 정의상 테이블 전체 | `backend/store.go::Store::ListSessions` |
+| `Q-05` | `select transcript_sessions \| - \| - \| order(session_id asc)` | 풀스캔 허용(F1): 접근 조건이 없어 결과가 정의상 테이블 전체 | `backend/store.go::Store::ListSessionIDs` |
 
-지원 칸이 `미판정(불변식 3)`인 이유는 불변식 3(빈 DB 쿼리 플랜 대조)이 아직 판정하지 않기 때문이다 — 체커는 현재 불변식 1·2만 판정한다. 지원 칸의 값은 엔진 플랜이 정한다(문서의 주장이 아니다).
+지원 칸의 값은 엔진 플랜이 정한다(문서의 주장이 아니다). 체커는 마이그레이션을 전부 적용한 빈 DB에서 지점 SQL을 `EXPLAIN QUERY PLAN`으로 플랜해(index 조건이 붙은 접근은 `SEARCH … USING INDEX`, 그 밖의 접근 — `SCAN …`, `SCAN … USING INDEX` — 은 풀스캔) 이 칸과 대조한다. 정렬 단계(`USE TEMP B-TREE FOR ORDER BY`)는 판정하지 않고 표시만 한다.
+
+- `Q-01`·`Q-03`은 세션 ID 등치 조건이 PK 자동 인덱스로 내려가 `PK(transcript_sessions)`로 지지된다.
+- `Q-02`는 접근 조건 없는 쓰기(`ON CONFLICT`)라 지원 칸이 `—`이고 이 불변식에서 빠진다.
+- `Q-04`·`Q-05`는 등치·범위 조건이 없어 플랜이 전체 스캔이다. 정렬은 `created_at`·`session_id` 순으로 요구되는데 두 컬럼에 정렬용 인덱스가 없고, 정렬 단계는 지원으로 치지 않으므로 인덱스를 더해도 지원 판정은 바뀌지 않는다 — 풀스캔 허용 기준 [`F1`](fullscan-criteria.md)에 적어 두었다.
 
 ## 수동 형태
 

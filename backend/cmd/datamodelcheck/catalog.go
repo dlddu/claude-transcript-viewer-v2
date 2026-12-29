@@ -29,9 +29,16 @@ type manualRow struct {
 	Reason    string
 }
 
+type unusedRow struct {
+	Index string
+	Table string
+	Note  string
+}
+
 type catalog struct {
 	Patterns []patternRow
 	Manual   []manualRow
+	Unused   []unusedRow
 }
 
 // ---------------------------------------------------------------- 문서 파싱
@@ -194,6 +201,25 @@ func parseCatalog(path string) (*catalog, error) {
 			PatternID: cell(r[1]),
 			SQL:       cell(r[2]),
 			Reason:    cell(r[3]),
+		})
+	}
+
+	unBody, ok := sectionBody(text, "미사용 인덱스")
+	if !ok {
+		return nil, fmt.Errorf("query-patterns.md: 「미사용 인덱스」 절이 없다")
+	}
+	unRows, err := tableRows(unBody)
+	if err != nil {
+		return nil, fmt.Errorf("query-patterns.md 미사용 인덱스 표: %w", err)
+	}
+	for _, r := range unRows {
+		if len(r) < 3 {
+			return nil, fmt.Errorf("query-patterns.md 미사용 인덱스 행의 칸이 3개보다 적다: %v", r)
+		}
+		cat.Unused = append(cat.Unused, unusedRow{
+			Index: cell(r[0]),
+			Table: cell(r[1]),
+			Note:  cell(r[2]),
 		})
 	}
 	return cat, nil
