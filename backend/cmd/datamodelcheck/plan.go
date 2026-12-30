@@ -1,14 +1,8 @@
 package main
 
-// plan.go — 불변식 3(패턴 ↔ 인덱스 지원)의 엔진 판정.
-//
+// 불변식 3(패턴 ↔ 인덱스 지원)의 엔진 판정 — 정의는 docs/data-model/README.md.
 // 대상: docs/data-model/query-patterns.md 의 지원 칸 · 미사용 인덱스 표,
 //       docs/data-model/fullscan-criteria.md 의 풀스캔 허용 기준
-// 실재: 마이그레이션을 전부 적용한 빈 DB 의 쿼리 플랜(EXPLAIN QUERY PLAN, ANALYZE 없음)
-//
-// 지원 = 인덱스 조건이 붙은 접근(SEARCH … USING [COVERING] INDEX · USING INTEGER/PRIMARY KEY).
-// 그 밖의 접근(SCAN …, SCAN … USING INDEX, 정렬 전용 TEMP B-TREE 단계)은 풀스캔이다.
-// 정렬 단계는 판정하지 않고 표시만 한다.
 
 import (
 	"context"
@@ -24,7 +18,6 @@ import (
 	"github.com/dlddu/claude-transcript-viewer-v2/backend/migrations"
 )
 
-// planAccess 는 엔진 플랜의 테이블 접근 하나다.
 type planAccess struct {
 	Table     string `json:"table"`
 	Index     string `json:"index,omitempty"`
@@ -32,7 +25,6 @@ type planAccess struct {
 	Detail    string `json:"detail"`
 }
 
-// patternPlan 은 패턴 행 하나의 엔진 판정 결과다.
 type patternPlan struct {
 	PatternID string       `json:"pattern_id"`
 	Site      string       `json:"site"`
@@ -42,14 +34,12 @@ type patternPlan struct {
 	Support   string       `json:"expected_support"`
 }
 
-// criterionRow 는 풀스캔 허용 기준 한 줄이다.
 type criterionRow struct {
 	ID       string
 	Text     string
 	Evidence string
 }
 
-// schemaIndex 는 엔진 카탈로그의 인덱스 하나다.
 type schemaIndex struct {
 	Table  string
 	Name   string
@@ -65,7 +55,6 @@ var (
 	reDollarParam  = regexp.MustCompile(`\$\d+`)
 )
 
-// openEmptyDB 는 마이그레이션을 전부 적용한 빈 DB를 연다(C3). 체커와 Store.migrate 가 같은 적용기를 쓴다.
 func openEmptyDB() (*sql.DB, error) {
 	ctx := context.Background()
 	db, err := sql.Open("sqlite", filepath.Join(mustTempDir(), "check.db"))
@@ -84,7 +73,6 @@ func openEmptyDB() (*sql.DB, error) {
 	return db, nil
 }
 
-// schemaIndexes 는 빈 DB의 모든 테이블 인덱스를 엔진 카탈로그로 읽는다(PK 포함).
 func schemaIndexes(ctx context.Context, db *sql.DB) ([]schemaIndex, error) {
 	rows, err := db.QueryContext(ctx, "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name")
 	if err != nil {
@@ -151,7 +139,6 @@ func schemaIndexes(ctx context.Context, db *sql.DB) ([]schemaIndex, error) {
 	return out, nil
 }
 
-// indexColumns 는 인덱스의 컬럼 목록을 순서대로 읽는다.
 func indexColumns(ctx context.Context, db *sql.DB, name string) ([]string, error) {
 	rows, err := db.QueryContext(ctx, fmt.Sprintf("PRAGMA index_info(%q)", name))
 	if err != nil {
@@ -170,7 +157,6 @@ func indexColumns(ctx context.Context, db *sql.DB, name string) ([]string, error
 	return cols, rows.Err()
 }
 
-// explainQueryPlan 은 지점 SQL을 빈 DB에서 플랜한다(C5 — SQLite 는 ANALYZE 없이 EXPLAIN QUERY PLAN).
 func explainQueryPlan(ctx context.Context, db *sql.DB, query string) ([]string, error) {
 	rows, err := db.QueryContext(ctx, "EXPLAIN QUERY PLAN "+query, bindArgs(query)...)
 	if err != nil {
@@ -189,7 +175,6 @@ func explainQueryPlan(ctx context.Context, db *sql.DB, query string) ([]string, 
 	return out, rows.Err()
 }
 
-// bindArgs 는 지점 SQL의 자리표시자 수만큼 대표값을 묶는다 — 빈 DB 플랜은 값이 아니라 형태만 묻는다.
 func bindArgs(query string) []any {
 	n := placeholderCount(query)
 	args := make([]any, n)
@@ -199,7 +184,6 @@ func bindArgs(query string) []any {
 	return args
 }
 
-// placeholderCount 는 자리표시자 수를 센다(? 와 $N).
 func placeholderCount(query string) int {
 	count := strings.Count(query, "?")
 	for _, m := range reDollarParam.FindAllString(query, -1) {
@@ -210,7 +194,6 @@ func placeholderCount(query string) int {
 	return count
 }
 
-// classifyAccess 는 플랜 한 줄을 테이블 접근으로 읽는다. 두 번째 값이 false면 접근이 아니다.
 func classifyAccess(detail string, byName map[string]schemaIndex) (planAccess, bool) {
 	if m := reAccessSearch.FindStringSubmatch(detail); m != nil {
 		a := planAccess{Table: m[1], Supported: true, Detail: detail}
@@ -231,7 +214,6 @@ func classifyAccess(detail string, byName map[string]schemaIndex) (planAccess, b
 	return planAccess{}, false
 }
 
-// indexLabel 은 엔진 인덱스 이름을 「인덱스 라벨」로 바꾼다(PK → PK(테이블), 제약 UNIQUE → UNIQUE(테이블.컬럼)).
 func indexLabel(name string, byName map[string]schemaIndex) string {
 	if ix, ok := byName[name]; ok {
 		return ix.Label
@@ -239,14 +221,11 @@ func indexLabel(name string, byName map[string]schemaIndex) string {
 	return name
 }
 
-// shapeOp 는 형태의 연산 토큰을 읽는다.
 func shapeOp(shape string) string {
 	op, _, _ := strings.Cut(shape, " ")
 	return op
 }
 
-// expectedSupport 은 엔진 판정에서 기대하는 지원 칸 값을 만든다.
-// kind 는 "none"(접근 조건 없는 쓰기 · 접근 없음), "index"(인덱스 지목), "fullscan"(풀스캔 허용)이다.
 func expectedSupport(op string, accesses []planAccess) (kind, value string) {
 	if op == "insert" || op == "upsert" {
 		return "none", "—"
@@ -276,7 +255,6 @@ func expectedSupport(op string, accesses []planAccess) (kind, value string) {
 	return "index", strings.Join(parts, "; ")
 }
 
-// parseCriteria 는 사람이 소유하는 풀스캔 허용 기준 표를 읽는다.
 func parseCriteria(path string) (map[string]criterionRow, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -300,7 +278,6 @@ func parseCriteria(path string) (map[string]criterionRow, error) {
 	return out, nil
 }
 
-// judgePlans 는 카탈로그의 패턴 행마다 빈 DB 플랜을 돌려 지원 칸 · 미사용 인덱스 표를 대조한다.
 func judgePlans(db *sql.DB, cat *catalog, sites []codeSite, crits map[string]criterionRow) ([]patternPlan, []schemaIndex, []violation) {
 	ctx := context.Background()
 	var vs []violation
@@ -454,7 +431,6 @@ func judgePlans(db *sql.DB, cat *catalog, sites []codeSite, crits map[string]cri
 	return plans, unused, vs
 }
 
-// accessSignature 는 접근 목록을 비교 가능한 문자열로 접는다.
 func accessSignature(accesses []planAccess) []string {
 	out := make([]string, 0, len(accesses))
 	for _, a := range accesses {
@@ -464,7 +440,6 @@ func accessSignature(accesses []planAccess) []string {
 	return out
 }
 
-// expectedCell 은 판정 종류를 사람이 읽는 지원 칸 값으로 바꾼다.
 func expectedCell(kind, value string) string {
 	switch kind {
 	case "none":
@@ -476,7 +451,6 @@ func expectedCell(kind, value string) string {
 	}
 }
 
-// expectedRow 는 위반마다 함께 낼 기대 카탈로그 행(C7)이다.
 func expectedRow(p patternRow, support string) string {
 	return fmt.Sprintf("| `%s` | `%s` | %s | %s |", p.ID, p.Shape, support, strings.Join(p.Sites, ", "))
 }
