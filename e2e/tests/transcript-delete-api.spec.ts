@@ -8,36 +8,18 @@ import {
 } from './support/transcript-api';
 
 /**
- * Transcript Delete API (LC-AC5)
+ * The 404s asserted below are read as evidence that the mapping was dropped
+ * last, not as the not-found contract itself.
  *
- * Owns `docs/transcript-viewer-test-lifecycle.md#시나리오 1` — the delete API
- * as a whole: upload a session through the presigned-URL flow, delete it, and
- * verify every trace is gone — the manifest stops resolving, the session leaves
- * the list, and no object remains in the bucket itself — while other sessions
- * stay intact.
- *
- * The 404 contract for a session that has no mapping is LC-AC4's job
- * (`transcript-not-found.spec.ts`); the 404s asserted below are read as
- * evidence that the mapping was dropped last, not as the not-found contract
- * itself.
- *
- * The delete *ordering* (objects → mapping) and retry safety live in
- * `transcript-delete-retry-safety.spec.ts` (시나리오 1-B): one spec file
- * verifies exactly one scenario, so the two are split.
- *
- * Notes:
- * - Tests create their own throwaway sessions (unique id per attempt) instead
- *   of deleting seeded fixtures: other specs read those fixtures from the same
- *   shared backend, and CI retries would break on a fixed, already-deleted id.
- * - The S3-storage test talks to the bucket directly to prove objects are
- *   deleted from storage, not merely hidden by the dropped session mapping.
+ * Tests create their own throwaway sessions (unique id per attempt) instead
+ * of deleting seeded fixtures: other specs read those fixtures from the same
+ * shared backend, and CI retries would break on a fixed, already-deleted id.
  */
 
 test.describe('Transcript Delete API (LC-AC5)', () => {
   test('should delete an uploaded session and all its files', async ({ request }) => {
     const sessionId = `delete-e2e-${Date.now()}`;
 
-    // Arrange - upload a main transcript and a subagent file
     await uploadFile(
       request,
       sessionId,
@@ -50,7 +32,6 @@ test.describe('Transcript Delete API (LC-AC5)', () => {
       'subagents/agent-del-1.jsonl'
     );
 
-    // Sanity - the session's file manifest reads back before deletion
     const before = await request.get(`${API_URL}/api/transcript/session/${sessionId}`);
     expect(before.status()).toBe(200);
     const manifest = await before.json();
@@ -58,17 +39,15 @@ test.describe('Transcript Delete API (LC-AC5)', () => {
     expect(manifest.main.url).toContain('X-Amz-');
     expect(manifest.subagents.length).toBe(1);
 
-    // Act - delete the session
     const del = await request.delete(`${API_URL}/api/transcript/session/${sessionId}`);
     expect(del.status()).toBe(200);
     expect(await del.json()).toEqual({ status: 'deleted', session_id: sessionId });
 
-    // Assert - the mapping is gone: the session no longer resolves...
     const after = await request.get(`${API_URL}/api/transcript/session/${sessionId}`);
     expect(after.status()).toBe(404);
 
-    // ...and no longer appears in the list. The list returns {session_id,
-    // created_at} summary objects, so match against the ids.
+    // The list returns {session_id, created_at} summary objects, not the full
+    // records, so match on session_id.
     const list = await request.get(`${API_URL}/api/transcripts`);
     expect(list.status()).toBe(200);
     const listedIds = ((await list.json()) as Array<{ session_id: string }>).map(
@@ -80,7 +59,6 @@ test.describe('Transcript Delete API (LC-AC5)', () => {
   test('should remove the session files from S3 storage itself', async ({ request }) => {
     const sessionId = `delete-e2e-s3-${Date.now()}`;
 
-    // Arrange - upload a main transcript and a subagent file, keeping their keys
     const mainKey = await uploadFile(
       request,
       sessionId,
@@ -99,17 +77,15 @@ test.describe('Transcript Delete API (LC-AC5)', () => {
 
     const s3 = newS3Client();
     try {
-      // Sanity - both objects exist in the bucket before deletion
       const before = await listS3Keys(s3, sessionPrefix);
       expect(before).toEqual([mainKey, subKey].sort());
 
-      // Act - delete the session through the API
       const del = await request.delete(`${API_URL}/api/transcript/session/${sessionId}`);
       expect(del.status()).toBe(200);
 
-      // Assert - the bucket itself holds nothing under the session's directory,
-      // proving the objects were deleted from storage rather than merely
-      // hidden by the dropped session mapping.
+      // The bucket itself holds nothing under the session's directory, proving
+      // the objects were deleted from storage rather than merely hidden by the
+      // dropped session mapping.
       const after = await listS3Keys(s3, sessionPrefix);
       expect(after).toEqual([]);
     } finally {
@@ -143,7 +119,6 @@ test.describe('Transcript Delete API (LC-AC5)', () => {
     const del = await request.delete(`${API_URL}/api/transcript/session/${sessionId}`);
     expect(del.status()).toBe(200);
 
-    // The seeded fixture session is untouched and still served
     const seeded = await request.get(`${API_URL}/api/transcript/session/session-abc123`);
     expect(seeded.status()).toBe(200);
     const body = await seeded.json();

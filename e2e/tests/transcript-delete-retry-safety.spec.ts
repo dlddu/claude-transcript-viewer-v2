@@ -11,12 +11,6 @@ import {
 } from './support/transcript-api';
 
 /**
- * Retry-Safe Delete under S3 DeleteObject failure (LC-AC5)
- *
- * Owns `docs/transcript-viewer-test-lifecycle.md#시나리오 1-B` — the delete
- * *ordering* (objects → mapping) and retry safety, which are only observable
- * when `DeleteObject` actually fails.
- *
  * The failure comes from real storage rather than a mock: a second backend
  * instance runs with S3 credentials of a user whose policy denies
  * `s3:DeleteObject` (MinIO), then a healthy instance on the same SQLite file
@@ -47,7 +41,6 @@ test.describe('Retry-Safe Delete under S3 DeleteObject failure (LC-AC5)', () => 
     let stopDenied = true;
 
     try {
-      // Arrange - upload through the instance whose storage user may write but not delete
       const mainKey = await uploadFile(
         request,
         sessionId,
@@ -65,30 +58,24 @@ test.describe('Retry-Safe Delete under S3 DeleteObject failure (LC-AC5)', () => 
       const sessionPrefix = mainKey.slice(0, mainKey.lastIndexOf('/') + 1);
       expect(subKey.startsWith(sessionPrefix)).toBeTruthy();
 
-      // Act - the delete hits a real AccessDenied from storage
       const failed = await request.delete(`${denied.baseURL}/api/transcript/session/${sessionId}`);
       expect(failed.status()).toBe(500);
 
-      // Assert - the mapping survived (objects are deleted before the mapping)
-      // and the session still resolves with its main and subagent files...
+      // The mapping survived: objects are deleted before the mapping.
       const manifestResp = await request.get(`${denied.baseURL}/api/transcript/session/${sessionId}`);
       expect(manifestResp.status()).toBe(200);
       const manifest = await manifestResp.json();
       expect(manifest.main.url).toContain('X-Amz-');
       expect(manifest.subagents.length).toBe(1);
 
-      // ...and the bucket still holds every object.
       expect(await listS3Keys(s3, sessionPrefix)).toEqual([mainKey, subKey].sort());
 
-      // Act - the failure clears: the same SQLite file is served by an instance
-      // with healthy storage credentials, and the delete is retried.
       await denied.stop();
       stopDenied = false;
       healthy = await startBackend({ dbPath });
       const retried = await request.delete(`${healthy.baseURL}/api/transcript/session/${sessionId}`);
       expect(retried.status()).toBe(200);
 
-      // Assert - objects and mapping are both gone.
       expect(await listS3Keys(s3, sessionPrefix)).toEqual([]);
       const after = await request.get(`${healthy.baseURL}/api/transcript/session/${sessionId}`);
       expect(after.status()).toBe(404);
