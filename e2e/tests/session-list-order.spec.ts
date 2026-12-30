@@ -30,4 +30,36 @@ test.describe('Session List Order (SL-AC2)', () => {
       /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC$/
     );
   });
+
+  test('renders without horizontal scroll on iPhone SE viewport (375x667)', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await openSessionsTab(page);
+
+    const list = page.getByTestId('session-list');
+    await expect(list).toBeVisible();
+
+    const listOverflows = await list.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(listOverflows).toBe(false);
+
+    const pageOverflows = await page
+      .locator('html')
+      .evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(pageOverflows).toBe(false);
+  });
+
+  test('renders without horizontal scroll on small Android viewport (360x640)', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await openSessionsTab(page);
+
+    const list = page.getByTestId('session-list');
+    await expect(list).toBeVisible();
+
+    const listOverflows = await list.evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(listOverflows).toBe(false);
+
+    const pageOverflows = await page
+      .locator('html')
+      .evaluate((el) => el.scrollWidth > el.clientWidth);
+    expect(pageOverflows).toBe(false);
+  });
 });
