@@ -49,4 +49,5 @@ cd backend && go run ./cmd/datamodelcheck [--json] [--root ..]
 - 종료 코드: 0 정합 · 1 위반 · 2 판정 불가(README·블록·마이그레이션·ERD·카탈로그 파싱 실패).
 - 현재 구현 범위: 불변식 1(ERD ↔ 스키마), 불변식 2(카탈로그 ↔ 코드 쿼리 지점 — 형태 기준 양방향 대조와 수동 형태 지점 집합 대조), 불변식 3(지원 칸 ↔ 빈 DB 쿼리 플랜 — SQLite `EXPLAIN QUERY PLAN`, `ANALYZE` 없음. 인덱스 조건이 붙은 접근(`SEARCH … USING [COVERING] INDEX`·`USING INTEGER PRIMARY KEY`·`USING PRIMARY KEY`)은 지원, 그 밖의 접근(`SCAN …`·`SCAN … USING INDEX`)은 풀스캔이다. 정렬 단계는 표시만 하고 판정하지 않는다), 미사용 인덱스 양방향 대조, 지점 후보 수집(C4).
 - 지원 칸이 `—`인 패턴은 접근 조건 없는 쓰기(`INSERT`·`ON CONFLICT`)다 — 불변식 3에서 빠진다.
-- CI: 아직 연결하지 않았다 — 세 불변식이 처음 참이 된 시점이므로 연결할 때의 모드는 `gate`다.
+- CI: `Test` 워크플로의 `Unit Tests` 잡이 backend에서 `go test ./...`를 돌리는 동안 체커가 CI 진입점으로 돈다 — `pull_request`(대상 `main`)와 `push`(브랜치 `main`) 양쪽에서 돈다. 체커 종료 코드 `1`(위반)과 `2`(판정 불가)는 모두 그 잡을 실패시킨다 — 모드는 `gate`다. 전용 `data-model check (gate)` 잡은 두지 않는다(체커가 backend 모듈 안에서 돈다).
+- 머지 게이트: 이 잡의 실패가 머지를 막으려면 기본 브랜치 ruleset의 required status check로 등록돼야 한다 — 등록은 저장소 소유자의 결정이다(`docs/review-policy.md` 「게이트」). 등록 전까지는 이 잡의 실패가 머지를 막지 않는다.
